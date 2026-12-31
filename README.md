@@ -58,19 +58,7 @@ curl -fsS -X POST "$api/repository/index" -H 'Content-Type: application/json' -d
 
 ## 请求如何执行
 
-```mermaid
-graph LR
-    Client["客户端"] --> V2["HTTP 或 gRPC"]
-    Repo["模型仓库"] --> Core["Triton Core"]
-    V2 --> Core
-    Core --> S["调度与实例选择"]
-    S --> A["ascend_onnx"]
-    S --> D["dlnne_onnx"]
-    S --> M["cambricon_onnx"]
-    A --> N["ORT CANN EP"]
-    D --> L["DLNNE 引擎或批处理进程"]
-    M --> C["ORT Cambricon EP"]
-```
+![Triton 推理请求流程图，展示从 HTTP 或 gRPC 到昇腾、登临和寒武纪后端的调度路径](docs/request-flow.svg)
 
 加载模型时，Core 按 `backend` 加载 `backends/<backend>/libtriton_<backend>.so`，用插件上报的可见设备校验实例组，再按每卡 `count` 创建实例。收到推理请求后，Core 根据配置调度和合批，后端执行并按请求拆分输出，由协议层返回。模型加载成功后仍应做一次真实推理，部分算子会在首次请求时编译。
 
