@@ -1,5 +1,7 @@
 # Triton Multi-Accelerator
 
+[![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
+
 本项目在 Triton Inference Server r26.11（[2.75.0](src/server/TRITON_VERSION)）中增加三种加速卡的设备配置和 ONNX 推理后端。客户端使用 Triton V2 接口，部署人员通过模型目录中的 `config.pbtxt` 选择引擎、逻辑卡号和每卡实例数。适合在已有厂商驱动和 SDK 的 Linux 机器上部署模型、验证批处理和维护设备插件。
 
 三种部署都由 [build-core.sh](scripts/build-core.sh) 编译同一套 **HTTP、gRPC 和 Ensemble** 服务。选择一行即可，编译和运行各自只需要对应厂商的依赖。推理协议由服务端提供，插件负责执行模型。
@@ -90,3 +92,9 @@ docs/                   构建、部署、运维和开发指南
 | 阅读调用链、修改协议、运行设备回归 | [开发与测试](docs/development.md) |
 
 上游来源见 [src/UPSTREAM](src/UPSTREAM)。`src/server` 中还保留上游文档、构建工具和 QA 用例，本项目的交付范围以根目录构建入口和上述指南为准。
+
+## 开源许可证
+
+本项目的原创代码采用 [BSD-3-Clause](LICENSE) 开源许可证。
+
+NVIDIA Triton Inference Server 和其他第三方组件保留各自的版权声明，适用各自的许可证。相关许可文件见 [third_party/licenses](third_party/licenses)。
