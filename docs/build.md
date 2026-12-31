@@ -1,5 +1,7 @@
 # 源码构建
 
+**简体中文** | [English](build.en.md)
+
 在目标架构的 Linux 主机或开发容器中，从仓库根目录执行以下命令。可在同一架构的构建机编译，再将安装目录部署到 CPU 架构、系统 ABI、加速运行库和驱动兼容的目标机。以下示例中的 SDK 路径均可替换。
 
 ## 公共服务
@@ -17,7 +19,7 @@ apt-get install -y --no-install-recommends libboost-dev libre2-dev libprotobuf-d
 python3 -m pip install cmake==3.31.10
 ```
 
-无需加速卡即可按 [README](../README.md) 验证空服务。部署时从下方选择一个厂商，使用独立的构建目录和安装前缀。`JOBS` 控制 Core 和寒武纪编译并行度，默认 4。切换架构或工具链时换新的构建目录。插件安装在 `$TRITON_INSTALL_PREFIX/backends/<backend>/` 下。
+无需加速卡即可按 [README](../README.zh-CN.md) 验证空服务。部署时从下方选择一个厂商，使用独立的构建目录和安装前缀。`JOBS` 控制 Core 和寒武纪编译并行度，默认 4。切换架构或工具链时换新的构建目录。插件安装在 `$TRITON_INSTALL_PREFIX/backends/<backend>/` 下。
 
 ## 登临
 

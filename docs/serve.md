@@ -1,5 +1,7 @@
 # 启动、推理与排障
 
+**简体中文** | [English](serve.en.md)
+
 从仓库根目录执行。原生服务先完成[源码构建](build.md)，并保留 `TRITON_INSTALL_PREFIX`。使用容器时先准备本节的模型，按[容器部署](containers.md)启动，再回到本页发送请求。容器内的模型路径是 `/models`。
 
 ## 1. 选择模型

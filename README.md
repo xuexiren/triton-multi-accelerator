@@ -1,31 +1,33 @@
 # Triton Multi-Accelerator
 
+[简体中文](README.zh-CN.md) | **English**
+
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
 
-本项目在 Triton Inference Server r26.11（[2.75.0](src/server/TRITON_VERSION)）中增加三种加速卡的设备配置和 ONNX 推理后端。客户端使用 Triton V2 接口，部署人员通过模型目录中的 `config.pbtxt` 选择引擎、逻辑卡号和每卡实例数。适合在已有厂商驱动和 SDK 的 Linux 机器上部署模型、验证批处理和维护设备插件。
+Triton Multi-Accelerator extends Triton Inference Server r26.11 ([2.75.0](src/server/TRITON_VERSION)) with device configuration and ONNX inference backends for Ascend, Denglin, and Cambricon accelerators. Clients use the Triton V2 API. In each model's `config.pbtxt`, operators select the backend, logical device IDs, and number of instances per device. Use this project to deploy models, test batching, and maintain backend plugins on Linux hosts with the appropriate drivers and SDKs.
 
-三种部署都由 [build-core.sh](scripts/build-core.sh) 编译同一套 **HTTP、gRPC 和 Ensemble** 服务。选择一行即可，编译和运行各自只需要对应厂商的依赖。推理协议由服务端提供，插件负责执行模型。
+All three deployments use [build-core.sh](scripts/build-core.sh) to build the same server with **HTTP, gRPC, and Ensemble** support. The server handles inference protocols, and the plugins run the models. Choose one row below. You only need the vendor dependencies for that target.
 
-| 参考环境 | 后端与实例组 | 执行方式 | 原生构建顺序 |
+| Reference platform | Backend and instance group | Execution engine | Native build order |
 |---|---|---|---|
-| ARM64 昇腾 310P | `ascend_onnx` · `KIND_NPU npus: [0]` | ONNX Runtime 1.23.2 + CANN EP | `TRITON_EMBED_PYTHON=ON ./scripts/build-core.sh` → `./scripts/build-ascend.sh` |
-| ARM64 登临 MR 5 | `dlnne_onnx` · `KIND_DENGLIN gpus: [0]` | DLNNE 加载时编译 ONNX | `./scripts/build-core.sh` → `./scripts/build-denglin.sh` |
-| x86_64 寒武纪 MLU370 | `cambricon_onnx` · `KIND_MLU mlus: [0]` | ONNX Runtime 1.24.4 + 独立 Cambricon EP | `./scripts/build-cambricon.sh` 调用插件和公共服务构建脚本 |
+| ARM64 Ascend 310P | `ascend_onnx` · `KIND_NPU npus: [0]` | ONNX Runtime 1.23.2 with the CANN execution provider (EP) | `TRITON_EMBED_PYTHON=ON ./scripts/build-core.sh` → `./scripts/build-ascend.sh` |
+| ARM64 Denglin MR 5 | `dlnne_onnx` · `KIND_DENGLIN gpus: [0]` | DLNNE compiles ONNX models at load time | `./scripts/build-core.sh` → `./scripts/build-denglin.sh` |
+| x86_64 Cambricon MLU370 | `cambricon_onnx` · `KIND_MLU mlus: [0]` | ONNX Runtime 1.24.4 with the standalone Cambricon EP | `./scripts/build-cambricon.sh` invokes both the plugin and server build scripts |
 
-先按[源码构建](docs/build.md)准备环境变量。使用 Docker 时，昇腾执行 `./packaging/build.sh ascend`，登临执行 `./packaging/build.sh denglin`，寒武纪按[容器部署](docs/containers.md)打包原生安装目录。每个镜像只含对应插件。SDK、驱动、ORT 动态库、寒武纪 EP 和 YOLO 权重须另行准备。当前构建未集成 NVIDIA CUDA 后端。
+Set the environment variables in [Building from source](docs/build.en.md). For Docker, run `./packaging/build.sh ascend` or `./packaging/build.sh denglin`. For Cambricon, follow [Container deployment](docs/containers.en.md) to package the native installation. Each image contains only the selected vendor's plugin. Supply the SDKs, drivers, ONNX Runtime (ORT) shared libraries, Cambricon EP, and YOLO weights separately as needed. This build does not include an NVIDIA CUDA backend.
 
-## 快速开始
+## Quick start
 
-在 Linux Bash 下执行。已有源码时直接进入仓库根目录。新环境先将 `REPO_URL` 设为实际 Git 地址，再运行以下两行。后续命令都从仓库根目录执行。
+Run the commands in Bash on Linux from the repository root. If you already have the source, change to that directory. Otherwise, set `REPO_URL` to the Git repository URL and run the following commands.
 
 ```bash
-git clone "${REPO_URL:?请设置仓库地址}" triton-multi-accelerator
+git clone "${REPO_URL:?Set REPO_URL to the repository URL}" triton-multi-accelerator
 cd triton-multi-accelerator
 ```
 
-### 先验证服务，无需设备
+### Test the server without an accelerator
 
-开发机需要 Docker、BuildKit 和访问 Ubuntu 22.04 基础镜像、Ubuntu 软件源及 PyPI 的网络。以下命令编译服务并在临时容器中用空模型仓库测试。测试自动选择本地端口，检查存活、就绪、版本、仓库索引和 gRPC 端口监听，随后停止服务。
+You need Docker, BuildKit, and network access to the Ubuntu 22.04 base image, Ubuntu package repositories, and PyPI. The commands below build the server and test it with an empty model repository in a temporary container. The test picks local ports, checks liveness, readiness, the server version, the repository index, and the gRPC listener, then stops the server.
 
 ```bash
 docker build --target build -f packaging/Dockerfile.core -t triton-core-check .
@@ -33,9 +35,9 @@ docker run --rm -v "$PWD:/repo:ro" -w /repo --entrypoint python3 \
   triton-core-check tests/smoke_core.py /out
 ```
 
-末行应为 `Triton 2.75.0 HTTP and gRPC listener smoke test passed`。这一步用标准库检查 HTTP API 和 gRPC TCP 连接。实际 gRPC 推理见[设备回归](docs/development.md)。
+The last line should read `Triton 2.75.0 HTTP and gRPC listener smoke test passed`. This test uses the Python standard library to check the HTTP API and open a TCP connection to the gRPC port. For a real gRPC inference request, see [Hardware regression tests](docs/development.en.md).
 
-已有工具链的 Linux 主机可直接执行下列命令。需要 C++20、CMake ≥ 3.31.8、Ninja、gRPC、Protobuf 和[系统开发包](docs/build.md)。此步骤只验证服务，推理还需要设备插件。
+If your Linux host already has a toolchain, run the commands below directly. You need C++20, CMake ≥ 3.31.8, Ninja, gRPC, Protobuf, and the [system development packages](docs/build.en.md). This checks the server alone. Inference also requires a device plugin.
 
 ```bash
 export BUILD_DIR="$PWD/build/$(uname -m)-core"
@@ -44,12 +46,12 @@ export TRITON_INSTALL_PREFIX="$BUILD_DIR/install"
 python3 tests/smoke_core.py "$TRITON_INSTALL_PREFIX"
 ```
 
-### 在真机完成第一次推理
+### Run your first inference on hardware
 
-- **昇腾或登临**　按[原生构建](docs/build.md)安装对应插件，或按[容器部署](docs/containers.md)构建对应厂商镜像。可用[小模型回归](docs/development.md)生成测试模型，无需下载 YOLO。要观察真实图片的检测结果，按[运行指南](docs/serve.md)准备 YOLO11m。
-- **寒武纪**　按[原生构建](docs/build.md)安装服务和插件，用仓库自带的 [Sigmoid 模型](examples/sigmoid/model_repository/sigmoid)运行[首个 HTTP 请求](docs/serve.md)。输入 10 个零应返回 10 个 0.5。
+- **Ascend or Denglin** — [Build and install the plugin](docs/build.en.md) or [build a vendor-specific image](docs/containers.en.md). The [small-model regression tests](docs/development.en.md) generate test models locally, so you can get started without downloading YOLO. For object detection on real images, follow the [YOLO11m setup instructions](docs/serve.en.md).
+- **Cambricon** — [Build and install the server and plugin](docs/build.en.md), then [send your first HTTP request](docs/serve.en.md) to the bundled [Sigmoid model](examples/sigmoid/model_repository/sigmoid). Ten zeros should produce ten values of 0.5.
 
-服务就绪后可用以下命令查看版本和已加载的模型。原生服务和寒武纪容器使用 HTTP 8000、gRPC 8001。昇腾或登临容器默认映射到 18182、18183，下面示例中的 HTTP 端口需相应调整。
+Once the server is ready, check its version and list the loaded models. Native deployments and the Cambricon container use port 8000 for HTTP and 8001 for gRPC. Ascend and Denglin containers map these to host ports 18182 and 18183 by default. For those containers, change the HTTP port below to 18182.
 
 ```bash
 api=http://127.0.0.1:8000/v2
@@ -58,43 +60,43 @@ curl -fsS "$api"
 curl -fsS -X POST "$api/repository/index" -H 'Content-Type: application/json' -d '{"ready":true}'
 ```
 
-## 请求如何执行
+## How Triton handles a request
 
-![Triton 推理请求流程图，展示从 HTTP 或 gRPC 到昇腾、登临和寒武纪后端的调度路径](docs/request-flow.svg)
+![HTTP and gRPC requests pass through Triton Core to the Ascend, Denglin, or Cambricon backend.](docs/request-flow.en.svg)
 
-加载模型时，Core 按 `backend` 加载 `backends/<backend>/libtriton_<backend>.so`，用插件上报的可见设备校验实例组，再按每卡 `count` 创建实例。收到推理请求后，Core 根据配置调度和合批，后端执行并按请求拆分输出，由协议层返回。模型加载成功后仍应做一次真实推理，部分算子会在首次请求时编译。
+When loading a model, Triton Core reads `backend` and loads `backends/<backend>/libtriton_<backend>.so`. It validates instance groups against the visible devices reported by the plugin, then creates `count` instances per device. For each inference call, Core schedules and batches requests according to the model configuration. The backend runs the model and splits the outputs by request. The protocol layer returns each response. Always send a real request after loading a model because some operators compile on first use.
 
-## 目录与维护入口
+## Repository layout and guides
 
 ```text
-CMakeLists.txt          公共服务构建入口，包含 HTTP、gRPC 和 Ensemble
-compat/                 CPython 主线程初始化、gRPC 发现和 Boost 兼容头
-src/                    固定的 Triton 源码和本项目补丁
-  common/protobuf/      模型配置和客户端协议
-  core/src/             模型生命周期、设备校验、调度
-  server/src/           main、命令行、HTTP 和 gRPC
-  triton_backend/       寒武纪后端使用的公共工具
-  third_party/libevhtp/ HTTP 服务的内置依赖
-backends/               三个插件及登临编译辅助程序
-scripts/                原生构建、Python gRPC 客户端生成
-packaging/              公共构建环境与各厂商独立的 Docker 配方
-examples/               Sigmoid、YOLO11m 配置和客户端
-tests/                  服务冒烟、设备回归、共享内存测试
-third_party/            ONNX 协议、picojson 和许可证
-docs/                   构建、部署、运维和开发指南
+CMakeLists.txt          Shared server build with HTTP, gRPC, and Ensemble support
+compat/                 CPython main-thread initialization, gRPC discovery, Boost headers
+src/                    Pinned Triton sources and local patches
+  common/protobuf/      Model configuration and client protocols
+  core/src/             Model lifecycle, device validation, scheduling
+  server/src/           Entry point, command-line options, HTTP, and gRPC
+  triton_backend/       Shared utilities for the Cambricon backend
+  third_party/libevhtp/ Bundled HTTP server dependency
+backends/               Three backend plugins and the Denglin compiler helpers
+scripts/                Native builds and Python gRPC client generation
+packaging/              Shared build environment and vendor-specific Dockerfiles
+examples/               Sigmoid and YOLO11m configurations and clients
+tests/                  Server smoke tests, device regression tests, shared memory tests
+third_party/            ONNX protocol definitions, picojson, and licenses
+docs/                   Build, deployment, operations, and development guides
 ```
 
-| 需要完成的工作 | 说明 |
+| Task | Guide |
 |---|---|
-| 准备工具链、SDK、构建和复制安装目录 | [源码构建](docs/build.md) |
-| 构建镜像、挂载设备与模型、启动和停止容器 | [容器部署](docs/containers.md) |
-| 配置模型、发请求、热加载、定位启动和推理错误 | [服务与排障](docs/serve.md) |
-| 阅读调用链、修改协议、运行设备回归 | [开发与测试](docs/development.md) |
+| Prepare toolchains and SDKs, build the server, and copy the installation | [Building from source](docs/build.en.md) |
+| Build images, mount devices and models, and start or stop containers | [Container deployment](docs/containers.en.md) |
+| Configure and reload models, send requests, and troubleshoot startup or inference | [Serving models and troubleshooting](docs/serve.en.md) |
+| Trace requests, change protocols, and run regression tests on hardware | [Development and testing](docs/development.en.md) |
 
-上游来源见 [src/UPSTREAM](src/UPSTREAM)。`src/server` 中还保留上游文档、构建工具和 QA 用例，本项目的交付范围以根目录构建入口和上述指南为准。
+See [src/UPSTREAM](src/UPSTREAM) for upstream revisions. `src/server` also contains upstream documentation, build tools, and QA tests. The top-level build scripts and the guides above define what this project ships.
 
-## 开源许可证
+## License
 
-本项目的原创代码采用 [BSD-3-Clause](LICENSE) 开源许可证。
+Original code in this project is licensed under the [BSD 3-Clause License](LICENSE).
 
-NVIDIA Triton Inference Server 和其他第三方组件保留各自的版权声明，适用各自的许可证。相关许可文件见 [third_party/licenses](third_party/licenses)。
+NVIDIA Triton Inference Server and other third-party components retain their respective copyright notices and licenses. See [third_party/licenses](third_party/licenses) for the license files.

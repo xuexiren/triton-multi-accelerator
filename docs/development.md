@@ -1,5 +1,7 @@
 # 开发与回归测试
 
+**简体中文** | [English](development.en.md)
+
 ## 代码入口
 
 1. [根 CMake](../CMakeLists.txt) 编译公共 Core、HTTP 和 gRPC 端点。Core 和服务端链接同一份 `libtriton-model-proto.so`，避免重复注册描述符。只有昇腾启用 `TRITON_EMBED_PYTHON`，由[兼容入口](../compat/server_main.cc)先在主线程初始化 CPython 和 threading，再调用改名后的上游 `TritonServerMain`，便于 CANN 工作线程导入编译器模块。
