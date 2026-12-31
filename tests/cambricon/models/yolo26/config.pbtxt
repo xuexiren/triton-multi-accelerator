@@ -1,0 +1,13 @@
+name: "yolo26"
+backend: "cambricon_onnx"
+default_model_filename: "model.onnx"
+max_batch_size: 8
+input [{name:"pixel_values" data_type:TYPE_FP32 dims:[3,640,640]}]
+output [
+  {name:"logits" data_type:TYPE_FP32 dims:[300,80]},
+  {name:"pred_boxes" data_type:TYPE_FP32 dims:[300,4]}
+]
+instance_group [{kind: KIND_MLU count: 2 mlus: [0,1]}]
+dynamic_batching {preferred_batch_size:[2,4,8] max_queue_delay_microseconds:1000}
+parameters {key:"fallback" value:{string_value:"strict"}}
+parameters {key:"intra_op_thread_count" value:{string_value:"1"}}

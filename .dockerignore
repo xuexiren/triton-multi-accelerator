@@ -1,0 +1,17 @@
+.git
+build
+.deps
+artifacts
+**/__pycache__
+.venv
+.env
+.env.*
+**/.pytest_cache
+**/*.py[cod]
+**/*.log
+cmake-build-*
+CMakeFiles
+CMakeCache.txt
+examples
+tests
+docs

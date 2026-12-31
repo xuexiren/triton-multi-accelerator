@@ -1,0 +1,6 @@
+server r26.11 1cd10fe364c72bf8c339979c2f06a491880c1906
+core r26.11 9e8685dbc82e370af8905c9e2d34295ba1113e5c
+common r26.11 82f8bc7efd8f7d175122eb225ee0fb5c9eb3581d
+third_party r26.11 14a4669eb4c89732ce6b13543d393c49bd9879f4
+triton_backend r26.11 36bdf94a5754cef4ac04e2ce12b75d61efb6d825 plus Cambricon instance kind
+cambricon_onnx r26.05 3f1920ba0f2eb988b3a789deac0df473c120e9ee plus Cambricon ORT 1.24.4 plugin binding, built against this tree

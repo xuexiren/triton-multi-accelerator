@@ -1,0 +1,16 @@
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "onnxruntime-ep-cambricon"
+version = "0.1.0"
+description = "Cambricon MLU execution provider for ONNX Runtime"
+requires-python = ">=3.11"
+dependencies = ["onnxruntime==1.24.4", "numpy"]
+
+[tool.scikit-build]
+wheel.packages = ["src/onnxruntime_ep_cambricon"]
+wheel.py-api = "py3"
+build.targets = ["onnxruntime_ep_cambricon"]
+cmake.define.BUILD_TESTING = "OFF"

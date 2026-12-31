@@ -1,0 +1,18 @@
+FROM python:3.11-slim
+
+ENV NEUWARE_HOME=/usr/local/neuware \
+    LD_LIBRARY_PATH=/usr/local/neuware/lib64 \
+    UV_SYSTEM_PYTHON=1
+
+RUN python -m pip install --no-cache-dir --disable-pip-version-check uv==0.9.30
+
+COPY onnxruntime_ep_cambricon-*.whl /tmp/
+RUN uv pip install --no-cache --only-binary :all: numpy==2.4.6 /tmp/onnxruntime_ep_cambricon-*.whl && \
+    uv pip check
+
+# CNNL loads additional kernel libraries at runtime that ldd cannot enumerate.
+COPY neuware/lib64/ /usr/local/neuware/lib64/
+RUN python -c "import onnxruntime_ep_cambricon, onnxruntime, numpy" && \
+    python -c "from importlib.util import find_spec; assert not any(map(find_spec, ('torch', 'torch_mlu')))"
+
+WORKDIR /app

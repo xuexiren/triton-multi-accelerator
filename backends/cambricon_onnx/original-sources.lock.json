@@ -1,0 +1,50 @@
+{
+  "backend": {
+    "commit": "3f57fb90bee16b86232ee79c45eb4ce69c9ad489",
+    "repo": "https://github.com/triton-inference-server/backend",
+    "archive_sha256": "220cc23f09db3012378288c266db28dac04e28e6dfcb00d5cb1a5dd6ae24cf5f"
+  },
+  "client": {
+    "commit": "18b36fd5af5e9f4f183a8363a0005905560912cd",
+    "repo": "https://github.com/triton-inference-server/client",
+    "archive_sha256": "c2c0481b5e8c01e9b246e972e114dfc8ad53af67503af115f5f828fef6d57877"
+  },
+  "common": {
+    "commit": "ecb874c3126f9f07810f4900d4e7b088fee5eb8c",
+    "repo": "https://github.com/triton-inference-server/common",
+    "archive_sha256": "81e5f9aef14cc70b9c0570e2a465c69d2fdac55ee9c8bc8f729879244cb7a26e"
+  },
+  "core": {
+    "commit": "e6fcb0c78e072672beab614384fd4f763c302134",
+    "repo": "https://github.com/triton-inference-server/core",
+    "archive_sha256": "89fd85f0a87d78e75b9df91c9917c8679ca39c348c9b686d98b2837686a25f69"
+  },
+  "onnxruntime": {
+    "commit": "2d924974ef147392ced8409d36bd6d2e7fcc8a74",
+    "mirror": "https://github.com/ROCm/onnxruntime",
+    "repo": "https://github.com/microsoft/onnxruntime",
+    "tag": "v1.24.4",
+    "headers_sha256": {
+      "onnxruntime_c_api.h": "9ed0d7054a4e74249467365b25b415d36f51a44a6349e2a994a1812e4723d1e2",
+      "onnxruntime_cxx_api.h": "5eb8809db561261210ffcafcf9823873f0603fd799542797b6b728bb3f75e5f6",
+      "onnxruntime_cxx_inline.h": "022f4559009a35b157bc05a1aae9a59a2603a17e535d9410a49d0f9187f18039",
+      "onnxruntime_ep_c_api.h": "e94ac3490697bdb107844fa9d403952ee7136134132a057eae5c1207b57ce352",
+      "onnxruntime_float16.h": "88b242845d25981633a0bbd1c148e273cf8bfb016ea3f57c4af41a06530f72b0"
+    }
+  },
+  "onnxruntime_backend": {
+    "commit": "3f1920ba0f2eb988b3a789deac0df473c120e9ee",
+    "repo": "https://github.com/triton-inference-server/onnxruntime_backend",
+    "archive_sha256": "c6a5ae46aef9cf1d530f8c68ac7e329f63c7123223445cab18cbb1cbf51687d9"
+  },
+  "server": {
+    "commit": "34ca83e780bff7829b33d922fa9d16a0628e050c",
+    "repo": "https://github.com/triton-inference-server/server",
+    "archive_sha256": "74a0ecf266e7beaaa91118287464986d6d30ba9171859185252b3572eef4d06c"
+  },
+  "third_party": {
+    "commit": "4d8c8cec032bf696312e2c8dcc2ee077c05f0175",
+    "repo": "https://github.com/triton-inference-server/third_party",
+    "archive_sha256": "04f089efb2085fa3150662d707d0cd60b9c6e5e9822f67fc666a4817b93f510a"
+  }
+}

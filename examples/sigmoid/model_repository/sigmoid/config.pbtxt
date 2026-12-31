@@ -1,0 +1,6 @@
+name: "sigmoid"
+backend: "cambricon_onnx"
+default_model_filename: "model.onnx"
+max_batch_size: 8
+instance_group [{kind: KIND_MLU count: 2 mlus: [0]}]
+dynamic_batching { preferred_batch_size: [2, 4, 8] max_queue_delay_microseconds: 1000 }

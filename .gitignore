@@ -1,0 +1,21 @@
+/build/
+/.deps/
+/artifacts/
+/examples/yolo11m/model_repository/*/[0-9]*/model.onnx
+__pycache__/
+*.py[cod]
+
+# Local development and test output
+/.venv/
+/.env
+/.env.*
+!/.env.example
+.pytest_cache/
+*.log
+/cmake-build-*/
+/CMakeCache.txt
+/CMakeFiles/
+/build.ninja
+/.ninja_*
+/cmake_install.cmake
+/compile_commands.json

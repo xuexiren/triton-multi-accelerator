@@ -1,0 +1,11 @@
+# Ubuntu 22.04 ships gRPC pkg-config files without the CMake package.
+include_guard(GLOBAL)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GRPC REQUIRED IMPORTED_TARGET GLOBAL grpc)
+pkg_check_modules(GRPCXX REQUIRED IMPORTED_TARGET GLOBAL grpc++)
+add_library(gRPC::grpc ALIAS PkgConfig::GRPC)
+add_library(gRPC::grpc++ ALIAS PkgConfig::GRPCXX)
+find_program(GRPC_CPP_PLUGIN grpc_cpp_plugin REQUIRED)
+add_executable(gRPC::grpc_cpp_plugin IMPORTED GLOBAL)
+set_target_properties(gRPC::grpc_cpp_plugin PROPERTIES IMPORTED_LOCATION "${GRPC_CPP_PLUGIN}")
+set(gRPC_VERSION "${GRPC_VERSION}")

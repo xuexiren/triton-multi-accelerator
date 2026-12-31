@@ -1,0 +1,22 @@
+ARG BASE_IMAGE=ubuntu:22.04
+FROM ${BASE_IMAGE} AS tools
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    g++ python3-pip ca-certificates libboost-dev libre2-dev libprotobuf-dev protobuf-compiler rapidjson-dev ninja-build \
+    libgrpc++-dev protobuf-compiler-grpc libevent-dev libb64-dev libnuma-dev zlib1g-dev pkg-config && rm -rf /var/lib/apt/lists/*
+RUN python3 -m pip install --no-cache-dir --index-url https://pypi.org/simple cmake==3.31.10
+FROM tools AS build
+WORKDIR /project
+COPY src/core src/core
+COPY src/common src/common
+COPY src/server/src src/server/src
+COPY src/server/TRITON_VERSION src/server/
+COPY src/third_party/libevhtp src/third_party/libevhtp
+COPY compat compat
+COPY CMakeLists.txt ./
+COPY scripts/build-core.sh scripts/
+ARG TRITON_EMBED_PYTHON=OFF
+RUN TRITON_INSTALL_PREFIX=/out BUILD_DIR=/build scripts/build-core.sh && \
+    LD_LIBRARY_PATH=/out/lib:$LD_LIBRARY_PATH ldd /out/bin/tritonserver /out/lib/libtriton*.so > /tmp/deps && \
+    ! grep 'not found' /tmp/deps && \
+    awk '$2 == "=>" && $3 ~ /^\// && $1 !~ /^lib(triton|python|stdc\+\+|gcc_s|c\.|m\.|dl\.|rt\.|pthread\.)/ { print $3 }' /tmp/deps \
+    | sort -u | xargs -r cp -Lt /out/lib/

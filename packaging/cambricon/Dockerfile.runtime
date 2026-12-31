@@ -1,0 +1,6 @@
+ARG RUNTIME_BASE
+FROM ${RUNTIME_BASE}
+COPY tritonserver/ /opt/tritonserver/
+ENV LD_LIBRARY_PATH=/opt/tritonserver/lib:${LD_LIBRARY_PATH}
+ENTRYPOINT ["/opt/tritonserver/bin/tritonserver"]
+CMD ["--model-repository=/models","--backend-directory=/opt/tritonserver/backends"]
